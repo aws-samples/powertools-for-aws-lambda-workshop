@@ -9,7 +9,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
     "@types/aws-lambda": "^8.10.164",
-    "@types/node": "^26.6.3"
+    "@types/node": "^26.6.11"
   },
   "dependencies": {
     "@aws-lambda-powertools/event-handler": "^2.36.0",
