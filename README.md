@@ -8,7 +8,8 @@ This repository contains the sample code for Powertools for AWS Lambda workshops
 
 Make an AI agent on AWS Lambda observable. Atlas, a Strands Agents SDK incident-investigation agent on Amazon Bedrock, returns a confident, wrong diagnosis without raising an error. Over three labs you use Powertools for AWS Lambda Logger buffering, Tracer annotations with Strands OpenTelemetry, and Metrics to record why the agent decided what it did, then ship a version with an evidence rule enforced in code. Available in Python.
 
-📂 **[Go to workshop →](./agent-devops-workshop)**
+📂 **[Go to workshop →](./agent-devops-workshop)**  
+🔗 Workshop link: [https://catalog.us-east-1.prod.workshops.aws/workshops/5cab48b5-0abd-4c72-a60d-e91b905656d4/en-US](https://catalog.us-east-1.prod.workshops.aws/workshops/5cab48b5-0abd-4c72-a60d-e91b905656d4/en-US)
 
 ## Getting Started
 
