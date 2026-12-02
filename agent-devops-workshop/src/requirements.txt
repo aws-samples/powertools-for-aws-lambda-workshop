@@ -1,2 +1,2 @@
-aws-lambda-powertools[tracer,parser]==3.35.0
+aws-lambda-powertools[tracer,parser]==3.41.0
 strands-agents==1.60.0
