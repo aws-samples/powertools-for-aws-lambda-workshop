@@ -1,0 +1,33 @@
+{
+  "description": "Release comparison Sofia pulls at 03:40. Twenty past incidents replayed against each prompt version.",
+  "evaluation_window": {
+    "start": "2026-10-06T00:00:00Z",
+    "end": "2026-10-12T23:00:00Z"
+  },
+  "prompt_versions": [
+    {
+      "prompt_version": "thorough-v0",
+      "evaluated_runs": 20,
+      "passed_runs": 18,
+      "semantic_pass_rate_percent": 90,
+      "average_tool_calls": 3.6,
+      "average_cycles": 4.4,
+      "average_latency_seconds": 10.8,
+      "average_total_tokens": 1480,
+      "high_confidence_failures": 1
+    },
+    {
+      "prompt_version": "fast-path-v1",
+      "evaluated_runs": 20,
+      "passed_runs": 11,
+      "semantic_pass_rate_percent": 55,
+      "average_tool_calls": 1.8,
+      "average_cycles": 2.9,
+      "average_latency_seconds": 6.4,
+      "average_total_tokens": 873,
+      "high_confidence_failures": 7
+    }
+  ],
+  "release_dashboard_showed": ["average_latency_seconds", "average_total_tokens", "lambda_errors"],
+  "release_dashboard_did_not_show": ["semantic_pass_rate_percent", "high_confidence_failures"]
+}

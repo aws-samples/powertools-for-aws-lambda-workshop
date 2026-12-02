@@ -1,0 +1,218 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  OPN401-R1 - Atlas, Octank's read-only operations agent on AWS Lambda
+  (Strands Agents SDK + Amazon Bedrock) with Powertools for AWS Lambda.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: us.openai.gpt-6-astra
+    Description: Cross-region Amazon Bedrock inference profile used by Atlas.
+  AgentVersion:
+    Type: String
+    Default: v1
+    Description: Logical version of Atlas. Becomes a log key, a trace annotation and a metric dimension.
+  PromptVersion:
+    Type: String
+    Default: fast-path-v1
+    AllowedValues:
+      - fast-path-v1
+      - evidence-first-v2
+    Description: System prompt version. fast-path-v1 is what ran during the incident.
+  AgentObservability:
+    Type: String
+    Default: disabled
+    AllowedValues:
+      - disabled
+      - enabled
+    Description: >
+      Lab 2. The AWS Distro for OpenTelemetry (ADOT) Python layer is always attached (it is
+      Octank's Lambda baseline and provides OpenTelemetry to Strands). When enabled, the layer's
+      wrapper initializes OpenTelemetry and exports the Strands agent loop to CloudWatch, so it
+      joins the Lambda trace.
+  AdotLayerArn:
+    Type: String
+    Default: ""
+    Description: >
+      ADOT Python Lambda layer ARN. Leave empty to use the per-region default from the AdotLayer
+      mapping (verified 2026-10-13: us-west-2 v36, us-east-1 v32, both published 2026-10-01).
+  EstimatedInputTokenCostPerMillionUsd:
+    Type: String
+    Default: "11"
+    Description: Lab 3. Input token price in USD per million. Check the current Bedrock pricing page.
+  EstimatedCacheReadTokenCostPerMillionUsd:
+    Type: String
+    Default: "1.1"
+    Description: Lab 3. Price in USD per million input tokens read from the prompt cache.
+  EstimatedOutputTokenCostPerMillionUsd:
+    Type: String
+    Default: "55"
+    Description: Lab 3. Output token price in USD per million. Check the current Bedrock pricing page.
+
+Mappings:
+  # Layer version numbers differ per region. Check https://aws-otel.github.io/docs/getting-started/lambda
+  AdotLayer:
+    us-west-2:
+      Arn: arn:aws:lambda:us-west-2:615299751070:layer:AWSOpenTelemetryDistroPython:36
+    us-east-1:
+      Arn: arn:aws:lambda:us-east-1:615299751070:layer:AWSOpenTelemetryDistroPython:32
+
+Conditions:
+  AgentObservabilityEnabled: !Equals [!Ref AgentObservability, enabled]
+  UseDefaultAdotLayer: !Equals [!Ref AdotLayerArn, ""]
+
+Resources:
+  OperationsAgentFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Description: Atlas - read-only incident investigation agent
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Runtime: python3.13
+      Architectures:
+        - x86_64
+      MemorySize: 1024
+      Timeout: 180
+      Tracing: Active
+      Layers:
+        - !If
+          - UseDefaultAdotLayer
+          - !FindInMap [AdotLayer, !Ref AWS::Region, Arn]
+          - !Ref AdotLayerArn
+      Environment:
+        Variables:
+          # Powertools
+          POWERTOOLS_SERVICE_NAME: octank-atlas
+          POWERTOOLS_METRICS_NAMESPACE: OPN401/AgentDevOps
+          POWERTOOLS_LOG_LEVEL: INFO
+          # Atlas
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          AGENT_VERSION: !Ref AgentVersion
+          PROMPT_VERSION: !Ref PromptVersion
+          ESTIMATED_INPUT_TOKEN_COST_PER_MILLION_USD: !Ref EstimatedInputTokenCostPerMillionUsd
+          ESTIMATED_CACHE_READ_TOKEN_COST_PER_MILLION_USD: !Ref EstimatedCacheReadTokenCostPerMillionUsd
+          ESTIMATED_OUTPUT_TOKEN_COST_PER_MILLION_USD: !Ref EstimatedOutputTokenCostPerMillionUsd
+          # Strands + OpenTelemetry (Lab 2). Without the wrapper, the layer is only a
+          # dependency source and Strands spans go nowhere. With it, the layer initializes
+          # OpenTelemetry with the X-Ray propagator and a SigV4 exporter before the handler
+          # loads, and the agent loop joins the invocation's trace.
+          AWS_LAMBDA_EXEC_WRAPPER: !If [AgentObservabilityEnabled, /opt/otel-instrument, !Ref AWS::NoValue]
+          AGENT_OBSERVABILITY_ENABLED: !If [AgentObservabilityEnabled, "true", "false"]
+          OTEL_SERVICE_NAME: octank-atlas
+          OTEL_RESOURCE_ATTRIBUTES: service.name=octank-atlas,deployment.environment.name=workshop
+          OTEL_PYTHON_DISTRO: aws_distro
+          OTEL_PYTHON_CONFIGURATOR: aws_configurator
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: "false"
+          OTEL_TRACES_EXPORTER: otlp
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: !Sub https://xray.${AWS::Region}.amazonaws.com/v1/traces
+      Policies:
+        - Statement:
+            - Sid: InvokeBedrock
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: "*"
+            - Sid: ExportSpansToCloudWatch
+              Effect: Allow
+              Action:
+                - xray:PutSpans
+                - xray:PutSpansForIndexing
+              Resource: "*"
+
+  # ---------------------------------------------------------------------------
+  # Alarm intake (background). Not part of the labs: this is how Atlas is invoked
+  # in production. CloudWatch alarm actions -> SQS -> AlarmIntakeFunction, which
+  # validates each alarm (Powertools Parser), processes the batch with partial
+  # failure reporting (Powertools Batch), collapses every alarm for the same
+  # service and 15-minute window into one incident (Powertools Idempotency), and
+  # invokes Atlas once. Optional challenge 1 replays the 02:13 alarm storm through it.
+  # ---------------------------------------------------------------------------
+  AlarmDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  AlarmQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 90
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt AlarmDeadLetterQueue.Arn
+        maxReceiveCount: 3
+
+  IdempotencyTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiration
+        Enabled: true
+
+  AlarmIntakeFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Description: Alarm intake - collapses an alarm storm into one incident and invokes Atlas
+      CodeUri: src/
+      Handler: intake.lambda_handler
+      Runtime: python3.13
+      Architectures:
+        - x86_64
+      MemorySize: 512
+      Timeout: 30
+      Tracing: Active
+      Environment:
+        Variables:
+          POWERTOOLS_SERVICE_NAME: octank-alarm-intake
+          POWERTOOLS_METRICS_NAMESPACE: OPN401/AgentDevOps
+          POWERTOOLS_LOG_LEVEL: INFO
+          ATLAS_FUNCTION_NAME: !Ref OperationsAgentFunction
+          IDEMPOTENCY_TABLE: !Ref IdempotencyTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref IdempotencyTable
+        - LambdaInvokePolicy:
+            FunctionName: !Ref OperationsAgentFunction
+      Events:
+        Alarms:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt AlarmQueue.Arn
+            BatchSize: 10
+            MaximumBatchingWindowInSeconds: 5
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+
+Outputs:
+  OperationsAgentFunctionName:
+    Description: Lambda function invoked by scripts/invoke.sh
+    Value: !Ref OperationsAgentFunction
+  OperationsAgentFunctionArn:
+    Description: Lambda function ARN
+    Value: !GetAtt OperationsAgentFunction.Arn
+  LogGroupName:
+    Description: CloudWatch Logs group for Atlas
+    Value: !Sub /aws/lambda/${OperationsAgentFunction}
+  AlarmIntakeFunctionName:
+    Description: Alarm intake function (background; optional challenge 1)
+    Value: !Ref AlarmIntakeFunction
+  AlarmQueueUrl:
+    Description: Queue that receives alarm notifications
+    Value: !Ref AlarmQueue
+  AlarmDeadLetterQueueUrl:
+    Description: Where malformed alarm notifications end up after three attempts
+    Value: !Ref AlarmDeadLetterQueue

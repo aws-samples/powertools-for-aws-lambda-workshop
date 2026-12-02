@@ -1,0 +1,88 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0, "y": 0, "width": 24, "height": 2,
+      "properties": {
+        "markdown": "# Atlas · Agent DevOps\nQuality next to cost. Every series is split by **PromptVersion**, so a release that is cheaper but wrong shows up as two lines, not one."
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 2, "width": 8, "height": 6,
+      "properties": {
+        "title": "Semantic failures (wrong answer, 200 OK)",
+        "view": "singleValue", "region": "__REGION__", "stat": "Sum", "period": 3600,
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"SemanticFailure\"', 'Sum', 3600)", "id": "fail", "label": "" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8, "y": 2, "width": 8, "height": 6,
+      "properties": {
+        "title": "High-confidence failures (confidence ≥ 0.85 and wrong)",
+        "view": "singleValue", "region": "__REGION__", "stat": "Sum", "period": 3600,
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"HighConfidenceFailure\"', 'Sum', 3600)", "id": "hcf", "label": "" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16, "y": 2, "width": 8, "height": 6,
+      "properties": {
+        "title": "Estimated model cost (USD)",
+        "view": "singleValue", "region": "__REGION__", "stat": "Sum", "period": 3600,
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"EstimatedCostUsd\"', 'Sum', 3600)", "id": "cost", "label": "" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 8, "width": 12, "height": 6,
+      "properties": {
+        "title": "Investigation depth per run (cycles, tool calls, attempts)",
+        "view": "timeSeries", "stacked": false, "region": "__REGION__", "period": 300, "stat": "Average",
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"AgentCycles\" OR MetricName=\"ToolCalls\" OR MetricName=\"AgentAttempts\"', 'Average', 300)", "id": "depth" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12, "y": 8, "width": 12, "height": 6,
+      "properties": {
+        "title": "Tokens per run",
+        "view": "timeSeries", "stacked": false, "region": "__REGION__", "period": 300, "stat": "Average",
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"InputTokens\" OR MetricName=\"CacheReadInputTokens\" OR MetricName=\"OutputTokens\"', 'Average', 300)", "id": "tokens" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 14, "width": 12, "height": 6,
+      "properties": {
+        "title": "Diagnosis latency (ms, whole agent loop)",
+        "view": "timeSeries", "stacked": false, "region": "__REGION__", "period": 300, "stat": "Average",
+        "metrics": [
+          [ { "expression": "SEARCH('{OPN401/AgentDevOps,AgentVersion,Outcome,PromptVersion,service} MetricName=\"DiagnosisLatency\"', 'Average', 300)", "id": "latency" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12, "y": 14, "width": 12, "height": 6,
+      "properties": {
+        "title": "Lambda view: errors and throttles (stays flat all night)",
+        "view": "timeSeries", "stacked": false, "region": "__REGION__", "period": 300, "stat": "Sum",
+        "metrics": [
+          [ { "expression": "SEARCH('{AWS/Lambda,FunctionName} FunctionName=opn401-atlas (MetricName=\"Errors\" OR MetricName=\"Throttles\")', 'Sum', 300)", "id": "lambda" } ]
+        ]
+      }
+    }
+  ]
+}

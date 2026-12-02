@@ -1,0 +1,16 @@
+{
+  "description": "The eleven alarm notifications that hit the queue at 02:13. One of them is malformed on purpose: a legacy alarm whose action still sends the old payload shape.",
+  "alarms": [
+    {"alarm_name": "checkout-api-high-5xx", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:04Z", "summary": "5xx count > 100 for 1 minute"},
+    {"alarm_name": "checkout-api-p99-latency", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:06Z", "summary": "p99 latency > 1500 ms for 1 minute"},
+    {"alarm_name": "checkout-api-payment-timeouts", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:09Z", "summary": "payment timeout rate > 5%"},
+    {"alarm_name": "checkout-api-payment-retries", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:12Z", "summary": "payment retry rate > 20%"},
+    {"alarm_name": "checkout-api-502-rate", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:15Z", "summary": "HTTP 502 rate > 2%"},
+    {"alarm_name": "orders-table-latency", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:21Z", "summary": "OrdersTable SuccessfulRequestLatency > 25 ms"},
+    {"alarm_name": "checkout-api-order-success-rate", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:27Z", "summary": "order success rate < 95%"},
+    {"alarm_name": "checkout-api-synthetic-canary", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:33Z", "summary": "canary checkout failed 3 of 3"},
+    {"alarm_name": "checkout-api-high-5xx", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:38Z", "summary": "5xx count > 100 for 1 minute (re-notification)"},
+    {"alarm_name": "checkout-api-p99-latency", "service": "checkout-api", "state": "ALARM", "fired_at": "2026-10-13T02:13:44Z", "summary": "p99 latency > 1500 ms for 1 minute (re-notification)"},
+    {"AlarmName": "legacy-checkout-errors", "NewStateValue": "ALARM", "StateChangeTime": "2026-10-13T02:13:40.000+0000"}
+  ]
+}
