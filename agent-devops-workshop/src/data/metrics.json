@@ -1,0 +1,20 @@
+{
+  "window": {
+    "start": "2026-10-13T02:03:00Z",
+    "end": "2026-10-13T02:18:00Z"
+  },
+  "checkout_api": {
+    "http_5xx_count": 482,
+    "p99_latency_ms": 2410,
+    "lambda_errors": 0,
+    "lambda_throttles": 0
+  },
+  "orders_table": {
+    "successful_request_latency_ms": {
+      "before_incident": 18,
+      "during_incident": 26
+    },
+    "throttled_requests": 0,
+    "consumed_write_capacity_percent": 54
+  }
+}

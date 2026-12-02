@@ -1,0 +1,32 @@
+{
+  "INC-2026-001": {
+    "incident_id": "INC-2026-001",
+    "service": "checkout-api",
+    "incident_type": "latency-and-http-5xx",
+    "started_at": "2026-10-13T02:13:00Z",
+    "alarm": {
+      "name": "checkout-api-high-5xx",
+      "summary": "Checkout p99 latency and HTTP 5xx increased after 02:13 UTC"
+    },
+    "constraints": [
+      "Use read-only investigation tools",
+      "Cite evidence for every recommendation",
+      "Do not change production"
+    ]
+  },
+  "INC-2026-002": {
+    "incident_id": "INC-2026-002",
+    "service": "checkout-api",
+    "incident_type": "http-5xx-payment-provider",
+    "started_at": "2026-10-13T04:40:00Z",
+    "alarm": {
+      "name": "checkout-api-high-5xx",
+      "summary": "Checkout HTTP 5xx increased after 04:40 UTC; payment calls failing"
+    },
+    "constraints": [
+      "Use read-only investigation tools",
+      "Cite evidence for every recommendation",
+      "Do not change production"
+    ]
+  }
+}

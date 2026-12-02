@@ -1,26 +1,18 @@
 # Powertools for AWS Lambda Workshops
 
-This repository contains infrastructure and assets for Powertools for AWS Lambda workshops.
+This repository contains the sample code for Powertools for AWS Lambda workshops.
 
 ## Available Workshops
 
-### Building Serverless APIs with Powertools for AWS Lambda
+### Powertools for Agent DevOps: Debug reasoning, not just exceptions
 
-Learn how to build production-ready serverless APIs using Powertools for AWS Lambda. Available in TypeScript and Python.
+Make an AI agent on AWS Lambda observable. Atlas, a Strands Agents SDK incident-investigation agent on Amazon Bedrock, returns a confident, wrong diagnosis without raising an error. Over three labs you use Powertools for AWS Lambda Logger buffering, Tracer annotations with Strands OpenTelemetry, and Metrics to record why the agent decided what it did, then ship a version with an evidence rule enforced in code. Available in Python.
 
-📂 **[Go to workshop →](./api-workshop/)**  
-🔗 Workshop link: https://catalog.workshops.aws/powertools-for-aws-lambda-event-handler/en-US/
-
-### Powertools for AWS Lambda Workshop (Main)
-
-Improve a ride-sharing application using Powertools for AWS Lambda. Learn best practices for structured logging, tracing, operational & business metrics, idempotency, and batch processing. Available in Python, TypeScript, .NET, or Java.
-
-📂 **[Go to workshop →](./main-workshop/)**  
-🔗 Workshop link: https://catalog.workshops.aws/powertools-for-aws-lambda/en-US/
+📂 **[Go to workshop →](./agent-devops-workshop)**
 
 ## Getting Started
 
-Navigate to the respective workshop folder to find detailed instructions, setup guides, and workshop materials.
+Navigate to the workshop folder to find the sample project, setup instructions and tests.
 
 ## Contributing
 

@@ -1,0 +1,22 @@
+{
+  "service": "checkout-api",
+  "deployments": [
+    {
+      "version": "42",
+      "deployed_at": "2026-10-13T01:58:00Z",
+      "commit": "5d93c21",
+      "configuration_changes": {
+        "PAYMENT_TIMEOUT_MS": {
+          "before": "800",
+          "after": "80"
+        }
+      }
+    },
+    {
+      "version": "41",
+      "deployed_at": "2026-10-12T18:20:00Z",
+      "commit": "f7a109e",
+      "configuration_changes": {}
+    }
+  ]
+}

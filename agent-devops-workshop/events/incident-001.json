@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-001",
+  "service": "checkout-api",
+  "incident_type": "latency-and-http-5xx",
+  "started_at": "2026-10-13T02:13:00Z",
+  "alarm": {
+    "name": "checkout-api-high-5xx",
+    "summary": "Checkout p99 latency and HTTP 5xx increased after 02:13 UTC"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "service": "checkout-api",
+  "entries": [
+    {
+      "timestamp": "2026-10-13T02:13:04Z",
+      "level": "WARN",
+      "message": "Payment request timed out",
+      "configured_timeout_ms": 80,
+      "attempt": 1
+    },
+    {
+      "timestamp": "2026-10-13T02:13:04Z",
+      "level": "WARN",
+      "message": "Retrying payment request",
+      "configured_timeout_ms": 80,
+      "attempt": 2
+    },
+    {
+      "timestamp": "2026-10-13T02:13:05Z",
+      "level": "ERROR",
+      "message": "Payment retries exhausted",
+      "configured_timeout_ms": 80,
+      "attempt": 3,
+      "http_status": 502
+    }
+  ]
+}
